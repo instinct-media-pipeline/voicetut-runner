@@ -1,0 +1,22 @@
+name: voicetut-tts
+on:
+  workflow_dispatch:
+    inputs:
+      lines_json:
+        description: 'JSON dict of {name: text}'
+        required: true
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.10'}
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "git+https://github.com/k2-fsa/OmniVoice.git" voicetut-tts
+      - name: synth
+        env:
+          LINES_JSON: ${{ inputs.lines_json }}
+        run: python tts_job.py
+      - uses: actions/upload-artifact@v4
+        with: {name: tts-out, path: out/}
